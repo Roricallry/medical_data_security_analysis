@@ -1,0 +1,114 @@
+<!-- templates/upload.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-upload me-2"></i>医疗数据上传</h4>
+            </div>
+            <div class="card-body">
+                <!-- 文件上传表单 -->
+                <div class="mb-4">
+                    <h5><i class="fas fa-file-upload me-2"></i>上传医疗数据文件</h5>
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">选择JSON格式的医疗数据文件</label>
+                            <input class="form-control" type="file" id="file" name="file" accept=".json">
+                            <div class="form-text">文件应包含医疗记录数组，格式参考示例</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>保存到数据库
+                        </button>
+                    </form>
+                </div>
+
+                <hr>
+
+                <!-- 生成示例数据 -->
+                <div>
+                    <h5><i class="fas fa-database me-2"></i>生成示例数据</h5>
+                    <form method="post">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="num_records" class="form-label">生成记录数量</label>
+                                <select class="form-select" id="num_records" name="num_records">
+                                    <option value="10">10 条记录</option>
+                                    <option value="30" selected>30 条记录</option>
+                                    <option value="50">50 条记录</option>
+                                    <option value="100">100 条记录</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button type="submit" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-magic me-2"></i>生成示例数据
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                {% if show_results %}
+                <hr>
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle me-2"></i>数据保存成功</h6>
+                    <p class="mb-1">已成功保存 <strong>{{ record_count }}</strong> 条患者记录到数据库</p>
+                    <p class="mb-0">现在可以进行统计分析或查看患者列表</p>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                    <a href="/patients" class="btn btn-outline-primary">
+                        <i class="fas fa-users me-2"></i>查看患者列表
+                    </a>
+                    <a href="/statistics" class="btn btn-success">
+                        <i class="fas fa-chart-bar me-2"></i>查看统计分析
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 数据格式说明 -->
+        <div class="card mt-4 shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>数据格式说明</h5>
+            </div>
+            <div class="card-body">
+                <p>支持两种JSON格式：</p>
+
+                <h6>格式一：包含records字段</h6>
+                <pre class="bg-light p-3 rounded"><code>{
+  "records": [
+    {
+      "patient_id": "patient_001",
+      "age": 45,
+      "bmi": 24.5,
+      "blood_pressure_systolic": 120,
+      "blood_pressure_diastolic": 80,
+      "blood_sugar": 5.5,
+      "cholesterol": 200,
+      "has_diabetes": 0,
+      "treatment_cost": 15000
+    }
+  ]
+}</code></pre>
+
+                <h6>格式二：直接是数组</h6>
+                <pre class="bg-light p-3 rounded"><code>[
+  {
+    "patient_id": "patient_001",
+    "age": 45,
+    "bmi": 24.5,
+    "blood_pressure_systolic": 120,
+    "blood_pressure_diastolic": 80,
+    "blood_sugar": 5.5,
+    "cholesterol": 200,
+    "has_diabetes": 0,
+    "treatment_cost": 15000
+  }
+]</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
