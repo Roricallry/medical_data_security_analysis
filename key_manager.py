@@ -1,5 +1,5 @@
 """
-@FileName：key_manager.py.py
+@FileName：key_manager.py
 @Description：
 @Author：Hekunming
 @Time：2025/12/23 11:04
@@ -52,21 +52,20 @@ class KeyManager:
             with open(key_info_path, 'w') as f:
                 json.dump(key_info, f, indent=2)
 
-            print(f"✅ 密钥已保存到目录: {self.key_dir}")
+            print(f"密钥已保存到目录: {self.key_dir}")
             return True
 
         except Exception as e:
-            print(f"❌ 保存密钥失败: {e}")
+            print(f"保存密钥失败: {e}")
             return False
 
     def load_keys(self):
-        """从文件加载公钥和私钥"""
         try:
             public_key_path = self.key_dir / self.PUBLIC_KEY_FILE
             private_key_path = self.key_dir / self.PRIVATE_KEY_FILE
 
             if not public_key_path.exists() or not private_key_path.exists():
-                print("⚠️  密钥文件不存在")
+                print("密钥文件不存在")
                 return None, None
 
             # 加载公钥
@@ -77,21 +76,19 @@ class KeyManager:
             with open(private_key_path, 'rb') as f:
                 private_key = pickle.load(f)
 
-            print("✅ 密钥已从文件加载")
+            print("密钥已从文件加载")
             return public_key, private_key
 
         except Exception as e:
-            print(f"❌ 加载密钥失败: {e}")
+            print(f"加载密钥失败: {e}")
             return None, None
 
     def key_exists(self):
-        """检查密钥文件是否存在"""
         public_key_path = self.key_dir / self.PUBLIC_KEY_FILE
         private_key_path = self.key_dir / self.PRIVATE_KEY_FILE
         return public_key_path.exists() and private_key_path.exists()
 
     def get_key_info(self):
-        """获取密钥信息"""
         try:
             key_info_path = self.key_dir / self.KEY_INFO_FILE
             if key_info_path.exists():
@@ -102,7 +99,6 @@ class KeyManager:
         return {}
 
     def backup_keys(self, backup_name=None):
-        """备份密钥"""
         if not backup_name:
             backup_name = f"backup_{self._get_current_time()}"
 
@@ -119,11 +115,10 @@ class KeyManager:
             if src.exists():
                 shutil.copy2(src, dst)
 
-        print(f"✅ 密钥已备份到: {backup_dir}")
+        print(f"密钥已备份到: {backup_dir}")
         return str(backup_dir)
 
     def delete_keys(self):
-        """删除密钥文件（谨慎使用）"""
         try:
             public_key_path = self.key_dir / self.PUBLIC_KEY_FILE
             private_key_path = self.key_dir / self.PRIVATE_KEY_FILE
@@ -133,13 +128,13 @@ class KeyManager:
                 if path.exists():
                     path.unlink()
 
-            print("✅ 密钥文件已删除")
+            print("密钥文件已删除")
             return True
         except Exception as e:
-            print(f"❌ 删除密钥失败: {e}")
+            print(f"删除密钥失败: {e}")
             return False
 
     def _get_current_time(self):
-        """获取当前时间字符串"""
+        # 获取当前时间字符串
         from datetime import datetime
         return datetime.now().strftime("%Y%m%d_%H%M%S")

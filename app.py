@@ -49,7 +49,7 @@ with app.app_context():
         admin.set_password('admin123')
         db.session.add(admin)
         db.session.commit()
-        print("✅ 默认管理员账户已创建")
+        print("默认管理员账户已创建")
 
 # 全局变量
 crypto_system = None
@@ -61,13 +61,13 @@ key_manager = None
 
 
 def init_system():
-    """初始化加密系统和统计引擎"""
+    # 初始化加密系统和统计引擎
     global crypto_system, stats_engine, public_key, private_key, _system_initialized, key_manager
 
     if _system_initialized:
         return public_key, private_key
 
-    print("🔐 初始化加密系统...")
+    print("初始化加密系统...")
     try:
         key_manager = KeyManager()
 
@@ -75,28 +75,28 @@ def init_system():
         public_key, private_key = key_manager.load_keys()
 
         if public_key is None or private_key is None:
-            print("📝 未找到现有密钥，生成新密钥...")
+            print("未找到现有密钥，生成新密钥...")
             crypto_system = PaillierEncryption(key_size=512)
             public_key, private_key = crypto_system.generate_keys()
 
             # 保存新密钥
             if key_manager.save_keys(public_key, private_key):
-                print("✅ 新密钥已生成并保存")
+                print("新密钥已生成并保存")
             else:
-                print("⚠️  密钥保存失败，但系统仍可运行")
+                print("密钥保存失败，但系统仍可运行")
         else:
             crypto_system = PaillierEncryption(key_size=512)
             # 设置已加载的密钥
             crypto_system.public_key = public_key
             crypto_system.private_key = private_key
-            print("✅ 使用已保存的密钥")
+            print("使用已保存的密钥")
 
         stats_engine = MedicalStatistics(crypto_system)
         _system_initialized = True
-        print("✅ 加密系统初始化完成")
+        print("加密系统初始化完成")
 
     except Exception as e:
-        print(f"❌ 加密系统初始化失败: {e}")
+        print(f"加密系统初始化失败: {e}")
         raise
 
     return public_key, private_key
@@ -104,7 +104,6 @@ def init_system():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    """用户登录"""
     if request.method == 'POST':
         username = request.form.get('username')
         password = request.form.get('password')
@@ -131,7 +130,6 @@ def login():
 @app.route('/logout')
 @login_required
 def logout():
-    """用户登出"""
     logout_user()
     flash('您已成功登出', 'info')
     return redirect(url_for('login'))
@@ -140,7 +138,7 @@ def logout():
 @app.route('/register', methods=['GET', 'POST'])
 @login_required
 def register():
-    """注册新医院用户（仅管理员可访问）"""
+    # 注册新医院用户（仅管理员可访问）
     if not current_user.is_admin():
         flash('只有管理员可以注册新用户', 'error')
         return redirect(url_for('index'))
@@ -189,7 +187,7 @@ def register():
 @app.route('/manage-users')
 @login_required
 def manage_users():
-    """用户管理页面（仅管理员可访问）"""
+    # 用户管理页面（仅管理员可访问）
     if not current_user.is_admin():
         flash('权限不足', 'error')
         return redirect(url_for('index'))
@@ -201,7 +199,7 @@ def manage_users():
 @app.route('/api/toggle-user/<int:user_id>', methods=['POST'])
 @login_required
 def toggle_user(user_id):
-    """启用/禁用用户（仅管理员可访问）"""
+    # 启用/禁用用户（仅管理员可访问）
     if not current_user.is_admin():
         return jsonify({'success': False, 'error': '权限不足'}), 403
 
@@ -227,7 +225,6 @@ def toggle_user(user_id):
 @app.route('/change-password', methods=['GET', 'POST'])
 @login_required
 def change_password():
-    """修改密码"""
     if request.method == 'POST':
         old_password = request.form.get('old_password')
         new_password = request.form.get('new_password')
@@ -300,7 +297,6 @@ def change_password():
 
 @app.route('/')
 def index():
-    """首页"""
     ensure_system_initialized()
 
     # 获取数据库统计（医院用户只能看到自己的数据）
@@ -315,7 +311,6 @@ def index():
 @app.route('/upload', methods=['GET', 'POST'])
 @login_required
 def upload_data():
-    """数据上传页面 - 加密后保存到数据库"""
     ensure_system_initialized()
 
     # 检查医院用户是否被禁用
@@ -444,7 +439,7 @@ def upload_data():
 @app.route('/statistics')
 @login_required
 def show_statistics():
-    """显示统计分析结果 - 从数据库读取加密数据"""
+
     ensure_system_initialized()
 
     # 从数据库读取患者数据（医院用户只能看到自己的）
@@ -516,7 +511,6 @@ def show_statistics():
 @app.route('/comprehensive-report')
 @login_required
 def comprehensive_report():
-    """生成综合报告 - 从数据库读取数据"""
     ensure_system_initialized()
 
     # 从数据库读取患者数据（医院用户只能看到自己的）
@@ -561,52 +555,15 @@ def comprehensive_report():
         print(f"报告生成错误详情: {traceback.format_exc()}")
         return redirect('/upload')
 
-
-
-@app.route('/key-management')
-@login_required
-def key_management():
-    """密钥管理页面"""
-    if not current_user.is_admin():
-        flash('只有管理员可以管理密钥', 'error')
-        return redirect(url_for('index'))
-
-    ensure_system_initialized()
-
-    key_info = key_manager.get_key_info() if key_manager else {}
-    key_exists = key_manager.key_exists() if key_manager else False
-
-    return render_template('key_management.html',
-                           key_info=key_info,
-                           key_exists=key_exists)
-
-
-@app.route('/patients')
-@login_required
-def list_patients():
-    """查看患者列表"""
-    # 医院用户只能看到自己的患者
-    if current_user.is_admin():
-        patients = Patient.query.order_by(Patient.created_at.desc()).all()
-    else:
-        patients = Patient.query.filter_by(hospital_id=current_user.id).order_by(Patient.created_at.desc()).all()
-
-    return render_template('patients.html', patients=patients)
-
-
 def ensure_system_initialized():
-    """确保系统已初始化"""
+    # 确保系统已初始化
     if not _system_initialized:
         init_system()
 
 
-# 修改app.run部分
 if __name__ == '__main__':
-    print("启动医疗数据安全分析系统...")
-    # 在应用启动时初始化系统
     with app.app_context():
         init_system()
         db.create_all()
-    print("请访问 http://localhost:5000")
-    print("默认管理员账号: admin / admin123")
+
     app.run(debug=True, host='0.0.0.0', port=5000)

@@ -13,18 +13,12 @@ from medical_core.paillier_engine import PaillierEncryption
 
 
 class MedicalStatistics:
-    """
-    医疗数据同态统计分析引擎
-    支持在加密数据上执行各种统计计算
-    """
 
     def __init__(self, crypto_system: PaillierEncryption):
         self.crypto = crypto_system
 
     def calculate_age_statistics(self, encrypted_records: List[EncryptedMedicalRecord]) -> Dict[str, Any]:
-        """
-        计算年龄统计信息
-        """
+
         print("计算年龄统计...")
 
         # 提取加密的年龄数据
@@ -37,21 +31,18 @@ class MedicalStatistics:
         # 计算平均值
         avg_age = total_age / len(encrypted_ages)
 
-        # 计算年龄分布（简化版本）
+        # 计算年龄分布
         age_distribution = self._estimate_age_distribution(encrypted_ages)
 
         return {
-            'average_age': round(avg_age, 2),
+            'average_age': round(avg_age, 2), # 浮点型四舍五入
             'total_patients': len(encrypted_ages),
             'age_distribution': age_distribution,
             'total_age_sum': total_age
         }
 
-    # 同时修复其他可能的问题
     def calculate_bmi_statistics(self, encrypted_records: List[EncryptedMedicalRecord]) -> Dict[str, Any]:
-            """
-            计算BMI统计信息
-            """
+
             print("计算BMI统计...")
 
             encrypted_bmis = [record.encrypted_bmi for record in encrypted_records]
@@ -73,17 +64,15 @@ class MedicalStatistics:
             bmi_categories = self._analyze_bmi_categories(encrypted_bmis)
 
             return {
-                'average_bmi': float(avg_bmi),  # 明确转换为float
+                'average_bmi': float(avg_bmi),
                 'bmi_categories': bmi_categories,
                 'total_patients': len(encrypted_bmis)
             }
 
     def calculate_disease_prevalence(self, encrypted_records: List[EncryptedMedicalRecord],
                                      disease_indicator: str = 'has_diabetes') -> Dict[str, Any]:
-        """
-        计算疾病患病率
-        disease_indicator: 疾病指示字段，如 'has_diabetes'
-        """
+
+        # 计算疾病患病率
         print(f"计算{disease_indicator}患病率...")
 
         # 获取加密的疾病指示器字段
@@ -110,9 +99,6 @@ class MedicalStatistics:
         }
 
     def calculate_blood_pressure_statistics(self, encrypted_records: List[EncryptedMedicalRecord]) -> Dict[str, Any]:
-        """
-        计算血压统计
-        """
         print("计算血压统计...")
 
         encrypted_systolic = [record.encrypted_blood_pressure_systolic for record in encrypted_records]
@@ -132,11 +118,9 @@ class MedicalStatistics:
             'total_patients': len(encrypted_systolic)
         }
 
-    # 在 medical_stats.py 中修复 calculate_treatment_cost_analysis 方法
+
     def calculate_treatment_cost_analysis(self, encrypted_records: List[EncryptedMedicalRecord]) -> Dict[str, Any]:
-        """
-        治疗费用分析
-        """
+
         print("计算治疗费用分析...")
 
         encrypted_costs = [record.encrypted_treatment_cost for record in encrypted_records]
@@ -153,7 +137,7 @@ class MedicalStatistics:
         total_cost = self.crypto.decrypt(self._homomorphic_sum(encrypted_costs))
         avg_cost = total_cost / len(encrypted_costs)
 
-        # 费用分布（简化估算）
+        # 费用分布
         cost_distribution = self._estimate_cost_distribution(encrypted_costs)
 
         return {
@@ -167,10 +151,8 @@ class MedicalStatistics:
 
     def risk_factor_analysis(self, encrypted_records: List[EncryptedMedicalRecord],
                              outcome_field: str = 'has_diabetes') -> Dict[str, Any]:
-        """
-        风险因素分析（简化版本）
-        分析年龄、BMI等与疾病的关联
-        """
+
+        # 分析年龄、BMI等与疾病的关联
         print(f"进行{outcome_field}风险因素分析...")
 
         # 提取病例组和对照组的加密数据
@@ -208,9 +190,7 @@ class MedicalStatistics:
         }
 
     def comprehensive_health_report(self, encrypted_records: List[EncryptedMedicalRecord]) -> Dict[str, Any]:
-        """
-        生成综合健康报告
-        """
+
         print("生成综合健康报告...")
 
         report = {
@@ -234,10 +214,8 @@ class MedicalStatistics:
 
         return report
 
-    # ========== 辅助方法 ==========
-
     def _homomorphic_sum(self, encrypted_values: List[int]) -> int:
-        """同态求和多个加密值"""
+        # 同态求和多个加密值
         if not encrypted_values:
             return 0
 
@@ -248,11 +226,10 @@ class MedicalStatistics:
         return result
 
     def _estimate_age_distribution(self, encrypted_ages: List[int]) -> Dict[str, int]:
-        """
-        估算年龄分布
-        """
-        # 解密少量样本来估算分布（出于性能考虑）
-        sample_size = min(10, len(encrypted_ages))
+
+        # 估算年龄分布
+        # 解密少量样本来估算分布
+        sample_size = min(15, len(encrypted_ages))
         sampled_indices = np.random.choice(len(encrypted_ages), sample_size, replace=False)
 
         age_groups = {'18-30': 0, '31-45': 0, '46-60': 0, '61+': 0}
@@ -276,7 +253,7 @@ class MedicalStatistics:
         return age_groups
 
     def _analyze_bmi_categories(self, encrypted_bmis: List[int]) -> Dict[str, int]:
-        """分析BMI分类"""
+
         categories = {
             'Underweight (<18.5)': 0,
             'Normal (18.5-24.9)': 0,
@@ -309,7 +286,7 @@ class MedicalStatistics:
         return categories
 
     def _classify_blood_pressure(self, encrypted_systolic: List[int], encrypted_diastolic: List[int]) -> Dict[str, int]:
-        """血压分类"""
+        # 血压分类
         classifications = {
             'Normal': 0,
             'Elevated': 0,
@@ -340,7 +317,7 @@ class MedicalStatistics:
         return classifications
 
     def _estimate_cost_distribution(self, encrypted_costs: List[int]) -> Dict[str, int]:
-        """估算费用分布"""
+        # 估算费用分布
         distribution = {
             'Low (<5000)': 0,
             'Medium (5000-20000)': 0,
@@ -370,7 +347,7 @@ class MedicalStatistics:
         return distribution
 
     def _interpret_risk_factors(self, risk_factors: Dict[str, float]) -> str:
-        """解释风险因素分析结果"""
+        # 解释风险因素分析结果
         interpretations = []
 
         if 'age_difference' in risk_factors:

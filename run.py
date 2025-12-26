@@ -9,14 +9,8 @@ from app import app
 import sys
 
 def main():
-    """启动应用"""
-    print("=" * 50)
-    print("MedSecureStats - 医疗数据安全分析系统（数据库版本）")
-    print("数据量：200条以内（小课设）")
-    print("=" * 50)
 
     try:
-        # 启动Flask应用
         print("启动Web服务器...")
         print("请访问: http://localhost:5000")
         print("按 Ctrl+C 停止服务器")

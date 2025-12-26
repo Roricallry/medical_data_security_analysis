@@ -14,10 +14,6 @@ from gmpy2 import mpz
 
 
 class PaillierEncryption:
-    """
-    Paillier同态加密系统实现
-    支持加法同态：E(m1) * E(m2) = E(m1 + m2)
-    """
 
     def __init__(self, key_size: int = 1024):
         self.key_size = key_size
@@ -25,10 +21,6 @@ class PaillierEncryption:
         self.private_key = None
 
     def generate_keys(self) -> Tuple[dict, dict]:
-        """
-        生成Paillier公钥和私钥
-        返回: (public_key, private_key)
-        """
         # 1. 选择两个大素数 p, q
         p = self._generate_prime(self.key_size // 2)
         q = self._generate_prime(self.key_size // 2)
@@ -40,13 +32,13 @@ class PaillierEncryption:
         n = p * q
         n_squared = n * n
 
-        # 2. 计算 λ = lcm(p-1, q-1)
+        # 2. 计算 \lambda = lcm(p-1, q-1), 最小公倍数
         lambda_val = self._lcm(p - 1, q - 1)
 
         # 3. 选择生成元 g，通常使用 n+1
         g = n + 1
 
-        # 4. 计算 μ = (L(g^λ mod n^2))^{-1} mod n
+        # 4. 计算 \mu = (L(g^\lambda mod n^2))^{-1} mod n
         # 其中 L(x) = (x-1)/n
         g_lambda = pow(g, lambda_val, n_squared)
         L_val = (g_lambda - 1) // n
@@ -68,9 +60,7 @@ class PaillierEncryption:
         return self.public_key, self.private_key
 
     def encrypt(self, plaintext: int, public_key: dict = None) -> int:
-        """
-        加密明文整数
-        """
+
         if public_key is None:
             public_key = self.public_key
 
@@ -82,7 +72,7 @@ class PaillierEncryption:
         if plaintext < 0 or plaintext >= n:
             raise ValueError(f"明文 {plaintext} 超出范围 [0, {n - 1}]")
 
-        # 选择随机数 r ∈ Z_n*
+        # 选择随机数 r \in Z_n*
         r = self._get_random_coprime(n)
 
         # 计算密文: c = g^m * r^n mod n^2
@@ -93,9 +83,7 @@ class PaillierEncryption:
         return ciphertext
 
     def decrypt(self, ciphertext: int, private_key: dict = None) -> int:
-        """
-        解密密文到明文整数
-        """
+        # 解密密文到明文整数
         if private_key is None:
             private_key = self.private_key
 
@@ -104,7 +92,7 @@ class PaillierEncryption:
         lambda_val = private_key['lambda_val']
         mu = private_key['mu']
 
-        # 计算明文: m = L(c^λ mod n^2) * μ mod n
+        # 计算明文: m = L(c^\lambda mod n^2) * \mu mod n
         c_lambda = pow(ciphertext, lambda_val, n_squared)
         L_val = (c_lambda - 1) // n
         plaintext = (L_val * mu) % n
@@ -112,9 +100,7 @@ class PaillierEncryption:
         return plaintext
 
     def homomorphic_add(self, ciphertext1: int, ciphertext2: int, public_key: dict = None) -> int:
-        """
-        同态加法：E(m1) * E(m2) = E(m1 + m2)
-        """
+        # 同态加法：E(m1) * E(m2) = E(m1 + m2)
         if public_key is None:
             public_key = self.public_key
 
@@ -125,9 +111,7 @@ class PaillierEncryption:
         return result
 
     def homomorphic_add_plain(self, ciphertext: int, plaintext: int, public_key: dict = None) -> int:
-        """
-        密文与明文相加：E(m1) * g^m2 = E(m1 + m2)
-        """
+        # 密文与明文相加：E(m1) * g^m2 = E(m1 + m2)
         if public_key is None:
             public_key = self.public_key
 
@@ -139,15 +123,15 @@ class PaillierEncryption:
         return result
 
     def _generate_prime(self, bits: int) -> int:
-        """生成指定位数的大素数"""
+        # 生成指定位数的大素数
         return gmpy2.next_prime(random.getrandbits(bits))
 
     def _lcm(self, a: int, b: int) -> int:
-        """计算最小公倍数"""
+        # 计算最小公倍数
         return abs(a * b) // math.gcd(a, b)
 
     def _get_random_coprime(self, n: int) -> int:
-        """获取与n互质的随机数"""
+        # 获取与n互质的随机数
         while True:
             r = random.randint(1, n - 1)
             if math.gcd(r, n) == 1:
